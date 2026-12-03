@@ -1,5 +1,5 @@
-// ===== 0. Odoo Proxy API URL (غيّر اللينك ده بعد ما يطلعلك من Render) =====
-const API_BASE = "https://smartcare-api.onrender.com/api";
+// ===== 0. Odoo Proxy API URL (Vercel) =====
+const API_BASE = "/api";
 
 // ===== 1. Translations (EN / AR) =====
 const TRANSLATIONS = {
