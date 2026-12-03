@@ -1,3 +1,6 @@
+// ===== 0. Odoo Proxy API URL (غيّر اللينك ده بعد ما يطلعلك من Render) =====
+const API_BASE = "https://smartcare-api.onrender.com/api";
+
 // ===== 1. Translations (EN / AR) =====
 const TRANSLATIONS = {
   en: {
@@ -141,7 +144,43 @@ function logoutUser() {
   showToast(getLang() === "ar" ? "تم تسجيل الخروج" : "Logged out successfully", "info");
 }
 
-// ===== 3. Shared Fixed Header & Footer =====
+// ===== 3. Odoo API Helpers =====
+async function bookInOdoo(title, doctor, day, timeSlot) {
+  try {
+    const [startHour, endHour] = timeSlot.split(" - ");
+    const dateStr = `2026-12-${String(day).padStart(2, "0")}`;
+    const res = await fetch(`${API_BASE}/book`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title,
+        doctor,
+        start: `${dateStr} ${startHour}:00`,
+        stop: `${dateStr} ${endHour}:00`
+      })
+    });
+    return await res.json();
+  } catch (err) {
+    console.warn("Odoo sync skipped:", err);
+    return null;
+  }
+}
+
+async function registerInOdoo(name, email, phone, role) {
+  try {
+    const res = await fetch(`${API_BASE}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, phone, role })
+    });
+    return await res.json();
+  } catch (err) {
+    console.warn("Odoo sync skipped:", err);
+    return null;
+  }
+}
+
+// ===== 4. Shared Fixed Header & Footer =====
 function renderSharedLayout() {
   const page = location.pathname.split("/").pop() || "index.html";
   const lang = getLang();
@@ -242,7 +281,7 @@ function renderSharedLayout() {
   if (footerSlot) footerSlot.innerHTML = footerHTML;
 }
 
-// ===== 4. Toast, Modal & Quick Book =====
+// ===== 5. Toast, Modal & Quick Book =====
 function showToast(message, type = "success") {
   let container = document.getElementById("toast-container");
   if (!container) {
@@ -331,7 +370,7 @@ function openQuickBookModal(defaultDoctor = "Dr. Donia") {
   `);
 }
 
-function handleQuickBook(e) {
+async function handleQuickBook(e) {
   e.preventDefault();
   const state = getState();
   const doctor = document.getElementById("qb-doctor").value;
@@ -346,11 +385,16 @@ function handleQuickBook(e) {
   });
   saveState(state);
   closeModal();
-  showToast(getLang() === "ar" ? `تم حجز الموعد مع ${doctor}` : `Appointment booked with ${doctor}!`);
   if (typeof renderAppointments === "function") renderAppointments(day);
+
+  const odooRes = await bookInOdoo(title, doctor, day, time);
+  if (odooRes && odooRes.status === "success") {
+    showToast(getLang() === "ar" ? `تم حفظ الموعد في Odoo بنجاح!` : `Appointment synced to Odoo!`);
+  } else {
+    showToast(getLang() === "ar" ? `تم حجز الموعد مع ${doctor}` : `Appointment booked with ${doctor}!`);
+  }
 }
 
-// Auto-initialize on every page load
 document.addEventListener("DOMContentLoaded", () => {
   renderSharedLayout();
   applyLanguage();
