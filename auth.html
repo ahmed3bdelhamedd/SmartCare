@@ -174,7 +174,7 @@
       }, 700);
     }
 
-    function handleRegister(e) {
+    async function handleRegister(e) {
       e.preventDefault();
       const name = document.getElementById("reg-name").value.trim();
       const email = document.getElementById("reg-email").value.trim();
@@ -186,7 +186,14 @@
       state.profile.phone = phone;
       saveState(state);
 
-      showToast(getLang() === "ar" ? `تم إنشاء الحساب بنجاح كـ ${selectedRole === 'doctor' ? 'طبيب' : 'مريض'}!` : `Account created as ${selectedRole}!`);
+      // إرسال البيانات مباشرة إلى Odoo
+      const odooRes = await registerInOdoo(name, email, phone, selectedRole);
+      if (odooRes && odooRes.status === "success") {
+        showToast(getLang() === "ar" ? "تم إنشاء الحساب وحفظه في Odoo بنجاح!" : "Account created & synced to Odoo!");
+      } else {
+        showToast(getLang() === "ar" ? `تم إنشاء الحساب بنجاح كـ ${selectedRole === 'doctor' ? 'طبيب' : 'مريض'}!` : `Account created as ${selectedRole}!`);
+      }
+
       setTimeout(() => {
         window.location.href = selectedRole === "doctor" ? "profile.html" : "index.html";
       }, 800);
