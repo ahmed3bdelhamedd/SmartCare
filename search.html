@@ -27,9 +27,20 @@
         <a href="profile.html" class="text-slate-500 hover:text-blue-600 transition">Hospital Portal</a>
       </nav>
 
-      <a href="appointment.html" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition">
-        + Book Visit
-      </a>
+      <div class="flex items-center gap-3">
+        <button onclick="openQuickBookModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition">
+          + Book Visit
+        </button>
+        <button onclick="toggleMobileMenu()" class="md:hidden w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-6 py-4 space-y-3 text-sm font-medium">
+      <a href="index.html" class="block text-slate-600">Home</a>
+      <a href="search.html" class="block text-blue-600 font-semibold">Search & AI</a>
+      <a href="appointment.html" class="block text-slate-600">Appointments</a>
+      <a href="profile.html" class="block text-slate-600">Hospital Portal</a>
     </div>
   </header>
 
@@ -38,11 +49,12 @@
     <div class="bg-gradient-to-r from-blue-50 via-indigo-50/50 to-emerald-50/40 rounded-3xl p-8 md:p-12 text-center mb-10 border border-blue-100/60">
       <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mb-3">Find Doctors, Hospitals & AI Insights</h1>
       <p class="text-slate-500 text-sm mb-6 max-w-xl mx-auto">Check real-time emergency bed availability, estimate treatment costs, or search by your symptoms.</p>
-      <div class="max-w-2xl mx-auto bg-white border-2 border-blue-500 rounded-2xl px-5 py-4 shadow-sm flex items-center gap-3">
+      <form onsubmit="handleSearch(event)" class="max-w-2xl mx-auto bg-white border-2 border-blue-500 rounded-2xl px-5 py-3 shadow-sm flex items-center gap-3">
         <i class="fa-solid fa-magnifying-glass text-slate-400 text-lg"></i>
-        <input type="text" placeholder="Search doctors, symptoms, or hospitals..." class="w-full bg-transparent outline-none text-sm text-slate-700 placeholder-slate-400" />
-        <button class="bg-blue-600 text-white text-sm font-medium px-6 py-2 rounded-xl hover:bg-blue-700 transition">Search</button>
-      </div>
+        <input id="search-input" type="text" placeholder="Try: Headache, Cost, Bed, Dr. Donia..." class="w-full bg-transparent outline-none text-sm text-slate-700 placeholder-slate-400" />
+        <button type="submit" class="bg-blue-600 text-white text-sm font-medium px-6 py-2.5 rounded-xl hover:bg-blue-700 transition">Search</button>
+      </form>
+      <div id="search-result-box" class="hidden max-w-2xl mx-auto mt-4 bg-white rounded-2xl p-4 text-left shadow-sm border border-slate-100"></div>
     </div>
 
     <!-- Categories -->
@@ -57,7 +69,7 @@
         </div>
       </a>
 
-      <div class="bg-blue-50/80 hover:bg-blue-100/70 rounded-3xl p-6 flex items-center gap-4 cursor-pointer transition">
+      <button onclick="openCostCalculator()" class="text-left bg-blue-50/80 hover:bg-blue-100/70 rounded-3xl p-6 flex items-center gap-4 transition">
         <div class="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-blue-600 text-2xl shadow-sm">
           <i class="fa-solid fa-pills"></i>
         </div>
@@ -65,7 +77,7 @@
           <h3 class="font-bold text-slate-900 text-base">AI Insights</h3>
           <p class="text-xs text-slate-500">Smart predictions & analytics</p>
         </div>
-      </div>
+      </button>
 
       <a href="profile.html" class="bg-emerald-50/80 hover:bg-emerald-100/70 rounded-3xl p-6 flex items-center gap-4 transition">
         <div class="w-14 h-14 rounded-2xl bg-white flex items-center justify-center text-emerald-700 text-2xl shadow-sm">
@@ -80,34 +92,45 @@
 
     <!-- Your Symptoms -->
     <h2 class="text-slate-700 font-bold text-lg mb-4">Your symptoms</h2>
-    <div class="flex flex-wrap gap-3 mb-10">
-      <button class="bg-white hover:border-blue-500 border border-transparent rounded-2xl px-5 py-3 shadow-sm flex items-center gap-2.5 transition">
+    <div class="flex flex-wrap gap-3 mb-4">
+      <button onclick="selectSymptom('Headache', this)" class="symptom-btn bg-white hover:border-blue-500 border-2 border-transparent rounded-2xl px-5 py-3 shadow-sm flex items-center gap-2.5 transition">
         <span class="text-xl">🤕</span>
         <span class="text-sm font-semibold text-slate-800">Headache</span>
       </button>
-      <button class="bg-white hover:border-blue-500 border border-transparent rounded-2xl px-5 py-3 shadow-sm flex items-center gap-2.5 transition">
+      <button onclick="selectSymptom('Nausea', this)" class="symptom-btn bg-white hover:border-blue-500 border-2 border-transparent rounded-2xl px-5 py-3 shadow-sm flex items-center gap-2.5 transition">
         <span class="text-xl">🤢</span>
         <span class="text-sm font-semibold text-slate-800">Nausea</span>
       </button>
-      <button class="bg-white hover:border-blue-500 border border-transparent rounded-2xl px-5 py-3 shadow-sm flex items-center gap-2.5 transition">
+      <button onclick="selectSymptom('Fever', this)" class="symptom-btn bg-white hover:border-blue-500 border-2 border-transparent rounded-2xl px-5 py-3 shadow-sm flex items-center gap-2.5 transition">
         <span class="text-xl">🤒</span>
         <span class="text-sm font-semibold text-slate-800">Fever</span>
       </button>
     </div>
 
+    <!-- Dynamic Symptom AI Advice Box -->
+    <div id="symptom-advice" class="hidden bg-blue-50/70 border border-blue-100 rounded-3xl p-5 mb-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h4 id="symptom-title" class="font-bold text-slate-900 text-sm mb-1"></h4>
+        <p id="symptom-text" class="text-xs text-slate-600"></p>
+      </div>
+      <button onclick="openQuickBookModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-4 py-2.5 rounded-xl shrink-0 transition">
+        Book Specialist
+      </button>
+    </div>
+
     <!-- Smart Care AI Cards -->
-    <h2 class="text-slate-700 font-bold text-lg mb-4">Smart Care</h2>
+    <h2 class="text-slate-700 font-bold text-lg mb-4 mt-8">Smart Care</h2>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-md transition">
+      <div onclick="openBedCapacityModal()" class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-md cursor-pointer transition">
         <div class="w-16 h-16 rounded-2xl bg-cyan-50 flex flex-col items-center justify-center text-cyan-700 border border-cyan-100 mb-4">
           <i class="fa-solid fa-bed-pulse text-2xl"></i>
-          <span class="text-[10px] font-bold mt-0.5">12 Beds</span>
+          <span id="live-beds-badge" class="text-[10px] font-bold mt-0.5">12 Beds</span>
         </div>
         <h4 class="font-bold text-slate-900 text-base mb-1.5">Emergency Bed Capacity AI</h4>
         <p class="text-sm text-slate-500">Real-Time predicted wait times and bed availability across nearby hospitals.</p>
       </div>
 
-      <div class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-md transition">
+      <div onclick="openCostCalculator()" class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-md cursor-pointer transition">
         <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-700 mb-4">
           <i class="fa-solid fa-calculator text-2xl"></i>
         </div>
@@ -115,7 +138,7 @@
         <p class="text-sm text-slate-500">Predictive treatment costs and affordable medical alternatives.</p>
       </div>
 
-      <div class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-md transition">
+      <div onclick="openWaitTimesModal()" class="bg-white rounded-3xl p-6 shadow-sm hover:shadow-md cursor-pointer transition">
         <div class="w-16 h-16 rounded-2xl bg-blue-50 flex flex-col items-center justify-center text-blue-600 border border-blue-100 mb-4">
           <i class="fa-solid fa-user-nurse text-2xl"></i>
           <span class="text-[10px] font-bold mt-0.5">10 Min</span>
@@ -125,5 +148,124 @@
       </div>
     </div>
   </main>
+
+  <script src="app.js"></script>
+  <script>
+    const SYMPTOMS_INFO = {
+      Headache: {
+        title: "AI Triage: Headache",
+        text: "Recommended department: General Practitioner or Neurology. Rest in a quiet room, stay hydrated, and consult a doctor if severe or persistent."
+      },
+      Nausea: {
+        title: "AI Triage: Nausea",
+        text: "Recommended department: Internal Medicine. Take small sips of clear fluids and avoid heavy meals. Seek care if accompanied by dehydration."
+      },
+      Fever: {
+        title: "AI Triage: Fever",
+        text: "Recommended department: Pediatrics / General Practitioner. Monitor temperature every 4 hours and book a visit if it exceeds 38.5°C."
+      }
+    };
+
+    function selectSymptom(name, btn) {
+      document.querySelectorAll(".symptom-btn").forEach(b => b.classList.remove("border-blue-600", "bg-blue-50"));
+      btn.classList.add("border-blue-600", "bg-blue-50");
+      document.getElementById("symptom-title").textContent = SYMPTOMS_INFO[name].title;
+      document.getElementById("symptom-text").textContent = SYMPTOMS_INFO[name].text;
+      document.getElementById("symptom-advice").classList.remove("hidden");
+    }
+
+    function handleSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const box = document.getElementById("search-result-box");
+      if (!q) { box.classList.add("hidden"); return; }
+
+      box.classList.remove("hidden");
+      if (q.includes("donia") || q.includes("doctor")) {
+        box.innerHTML = `<div class="flex items-center justify-between"><div><p class="font-bold text-sm text-slate-900">Dr. Donia - Pediatrician</p><p class="text-xs text-slate-500">Rating: 4.78 / 5 • Smart Care Medical Center</p></div><a href="doctor.html" class="bg-blue-600 text-white text-xs px-4 py-2 rounded-xl">View Profile</a></div>`;
+      } else if (q.includes("cost") || q.includes("price")) {
+        box.innerHTML = `<div class="flex items-center justify-between"><div><p class="font-bold text-sm text-slate-900">Smart Cost Calculation Engine</p><p class="text-xs text-slate-500">Estimate treatment costs instantly</p></div><button onclick="openCostCalculator()" class="bg-blue-600 text-white text-xs px-4 py-2 rounded-xl">Open Calculator</button></div>`;
+      } else if (q.includes("bed") || q.includes("icu")) {
+        box.innerHTML = `<div class="flex items-center justify-between"><div><p class="font-bold text-sm text-slate-900">Emergency Bed Capacity AI</p><p class="text-xs text-slate-500">Live ICU & ER availability</p></div><button onclick="openBedCapacityModal()" class="bg-blue-600 text-white text-xs px-4 py-2 rounded-xl">View Live Beds</button></div>`;
+      } else {
+        box.innerHTML = `<p class="text-sm text-slate-600">Showing results for <strong>"${q}"</strong> — Try booking a General Practitioner visit for quick assistance.</p>`;
+      }
+    }
+
+    function openBedCapacityModal() {
+      const h = getState().hospital;
+      openModal("Emergency Bed Capacity AI", `
+        <div class="grid grid-cols-2 gap-4 mb-5">
+          <div class="bg-cyan-50 rounded-2xl p-4 text-center">
+            <p class="text-2xl font-bold text-cyan-700">${h.icuBeds}</p>
+            <p class="text-xs text-slate-600">Available ICU Beds</p>
+          </div>
+          <div class="bg-blue-50 rounded-2xl p-4 text-center">
+            <p class="text-2xl font-bold text-blue-700">${h.erBeds}</p>
+            <p class="text-xs text-slate-600">Available ER Beds</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 mb-4">AI Confidence: 96% • Updated just now based on live hospital admissions.</p>
+        <a href="profile.html" class="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-xl text-sm">Manage in Hospital Portal</a>
+      `);
+    }
+
+    function openCostCalculator() {
+      openModal("Smart Cost Calculation Engine", `
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Select Service</label>
+            <select id="calc-service" onchange="updateCostEstimate()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none">
+              <option value="450">Pediatric Consultation (450 EGP)</option>
+              <option value="1200">Full Blood Panel & Lab Tests (1,200 EGP)</option>
+              <option value="3500">ER Observation + IV Fluids (3,500 EGP)</option>
+              <option value="8500">ICU 24h Care Package (8,500 EGP)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Insurance Coverage</label>
+            <select id="calc-insurance" onchange="updateCostEstimate()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none">
+              <option value="0">No Insurance (0%)</option>
+              <option value="0.2">Standard Plan (20% Off)</option>
+              <option value="0.5">Gold Medical Plan (50% Off)</option>
+              <option value="0.8">VIP Corporate Plan (80% Off)</option>
+            </select>
+          </div>
+          <div class="bg-blue-50 rounded-2xl p-5 flex items-center justify-between">
+            <span class="text-sm font-medium text-slate-700">Estimated Total</span>
+            <span id="calc-total" class="text-2xl font-bold text-blue-600">450 EGP</span>
+          </div>
+        </div>
+      `);
+    }
+
+    function updateCostEstimate() {
+      const base = parseFloat(document.getElementById("calc-service").value);
+      const disc = parseFloat(document.getElementById("calc-insurance").value);
+      const total = Math.round(base * (1 - disc));
+      document.getElementById("calc-total").textContent = `${total.toLocaleString()} EGP`;
+    }
+
+    function openWaitTimesModal() {
+      openModal("Predicted Wait Times", `
+        <div class="space-y-3">
+          <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
+            <span class="text-sm font-semibold text-slate-800">Emergency Room (ER)</span>
+            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">~10 mins</span>
+          </div>
+          <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
+            <span class="text-sm font-semibold text-slate-800">Pediatrics Clinic</span>
+            <span class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">~15 mins</span>
+          </div>
+          <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl">
+            <span class="text-sm font-semibold text-slate-800">Radiology & Lab</span>
+            <span class="text-xs font-bold text-orange-600 bg-orange-50 px-3 py-1 rounded-full">~25 mins</span>
+          </div>
+        </div>
+      `);
+    }
+
+    document.getElementById("live-beds-badge").textContent = `${getState().hospital.icuBeds} Beds`;
+  </script>
 </body>
 </html>
