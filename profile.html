@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCare - Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container p-5">
+    <!-- Top Bar -->
+    <div class="flex justify-between items-center mb-6">
+      <a href="index.html" class="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-blue-600">
+        <i class="fa-solid fa-chevron-left"></i>
+      </a>
+      <button class="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-blue-600">
+        <i class="fa-solid fa-envelope"></i>
+      </button>
+    </div>
+
+    <!-- User Info Card -->
+    <div class="bg-white rounded-3xl p-5 shadow-sm flex items-center justify-between mb-5">
+      <div class="flex items-center gap-4">
+        <div class="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 text-4xl">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <div class="space-y-2.5">
+          <div class="flex items-center gap-2.5 text-sm text-slate-700">
+            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs"><i class="fa-regular fa-calendar"></i></span>
+            <span>01.01.2026</span>
+          </div>
+          <div class="flex items-center gap-2.5 text-sm text-slate-700">
+            <span class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs"><i class="fa-solid fa-phone"></i></span>
+            <span>+1234567997</span>
+          </div>
+        </div>
+      </div>
+      <button class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center self-start">
+        <i class="fa-solid fa-pen text-xs"></i>
+      </button>
+    </div>
+
+    <!-- Action Cards -->
+    <div class="space-y-4 mb-5">
+      <div class="bg-white rounded-3xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i class="fa-solid fa-circle-exclamation"></i>
+            </span>
+            <h3 class="font-bold text-slate-900 text-sm">ICU & Emergency</h3>
+          </div>
+          <button class="bg-blue-600 text-white text-xs font-medium px-4 py-2 rounded-full">Read &gt;</button>
+        </div>
+        <p class="text-xs text-slate-500">Monitor Live Bed Availability</p>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i class="fa-solid fa-droplet"></i>
+            </span>
+            <h3 class="font-bold text-slate-900 text-sm">Blood Bank Inventory</h3>
+          </div>
+          <button class="bg-blue-600 text-white text-xs font-medium px-4 py-2 rounded-full">Read &gt;</button>
+        </div>
+        <p class="text-xs text-slate-500">Track Available Blood Bags</p>
+      </div>
+    </div>
+
+    <!-- Menu List -->
+    <div class="space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between cursor-pointer hover:bg-slate-50">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-pills"></i></span>
+          <span class="text-sm font-medium text-slate-700">Pharmacy & IV Fluids Stock</span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-blue-600 text-xs"></i>
+      </div>
+
+      <a href="doctor.html" class="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between hover:bg-slate-50">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-hospital-user"></i></span>
+          <span class="text-sm font-medium text-slate-700">Hospital Departments & Doctors</span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-blue-600 text-xs"></i>
+      </a>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm flex items-center justify-between cursor-pointer hover:bg-slate-50">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-gear"></i></span>
+          <span class="text-sm font-medium text-slate-700">Alert Threshold Settings</span>
+        </div>
+        <i class="fa-solid fa-chevron-right text-blue-600 text-xs"></i>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[414px] bg-white rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.05)] px-6 py-3 flex justify-between items-center z-50">
+      <a href="index.html" class="flex flex-col items-center gap-1 text-slate-400">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="text-[11px] font-medium">Home</span>
+      </a>
+      <a href="search.html" class="flex flex-col items-center gap-1 text-slate-400">
+        <i class="fa-solid fa-magnifying-glass text-lg"></i>
+        <span class="text-[11px] font-medium">Search</span>
+      </a>
+      <a href="appointment.html" class="flex flex-col items-center gap-1 text-slate-400">
+        <i class="fa-solid fa-file-lines text-lg"></i>
+        <span class="text-[11px] font-medium">Appointment</span>
+      </a>
+      <a href="profile.html" class="flex flex-col items-center gap-1 text-blue-600">
+        <i class="fa-solid fa-user text-lg"></i>
+        <span class="text-[11px] font-medium">Profile</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>
