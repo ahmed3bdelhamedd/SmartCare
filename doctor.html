@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCare - Dr. Donia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container p-5 pb-8">
+    <!-- Top Bar -->
+    <div class="flex justify-between items-center mb-6">
+      <button onclick="history.back()" class="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-blue-600">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <h2 class="font-bold text-slate-900 text-base">Profile</h2>
+      <button class="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center text-blue-600">
+        <i class="fa-solid fa-envelope"></i>
+      </button>
+    </div>
+
+    <!-- Doctor Header Card -->
+    <div class="bg-white rounded-3xl p-4 shadow-sm flex items-center gap-4 mb-4">
+      <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=200&q=80" alt="Dr. Donia" class="w-24 h-24 rounded-2xl object-cover" />
+      <div>
+        <h3 class="font-bold text-slate-900 text-lg">Dr. Donia</h3>
+        <p class="text-xs text-slate-500 mb-3">Pediatrician</p>
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xs">
+            <i class="fa-solid fa-users"></i>
+          </span>
+          <div>
+            <p class="text-[11px] text-slate-400">Patients</p>
+            <p class="text-xs font-bold text-slate-800">345+</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats & Follow -->
+    <div class="bg-white rounded-3xl p-5 shadow-sm mb-4">
+      <div class="grid grid-cols-2 text-center mb-4">
+        <div>
+          <p class="font-bold text-slate-900 text-lg">1270</p>
+          <p class="text-xs text-slate-400">Following</p>
+        </div>
+        <div>
+          <p class="font-bold text-slate-900 text-lg">3500</p>
+          <p class="text-xs text-slate-400">Followers</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-xl text-sm transition">Follow</button>
+        <button class="border border-blue-600 text-blue-600 hover:bg-blue-50 font-medium py-2.5 rounded-xl text-sm transition">Message</button>
+      </div>
+    </div>
+
+    <!-- Rating & Feedback -->
+    <div class="bg-white rounded-3xl p-5 shadow-sm mb-4">
+      <div class="flex justify-between items-center pb-4 border-b border-slate-100 mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center text-orange-400">
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400">Rating</p>
+            <p class="text-xs font-bold text-slate-800">4.78 out of 5</p>
+          </div>
+        </div>
+        <button class="bg-blue-600 text-white text-xs font-medium px-4 py-2 rounded-full">See all &gt;</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <div class="flex items-center gap-2.5 mb-2">
+            <div class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-xs text-slate-500">?</div>
+            <h4 class="font-bold text-slate-800 text-sm">Anonymous feedback</h4>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed pl-9">Very competent doctor at SmartCare. The booking was easy and child is in safe hands.</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <div class="flex items-center gap-2.5 mb-2">
+            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=80&q=80" alt="User" class="w-7 h-7 rounded-full object-cover" />
+            <h4 class="font-bold text-slate-800 text-sm">Tasabeh Wael</h4>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed pl-9">Great care and smooth follow-up Smart Care. Very clear explanation.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bio & Location -->
+    <div class="bg-white rounded-3xl p-5 shadow-sm mb-5">
+      <h4 class="font-bold text-slate-700 text-sm mb-1.5">Pediatrician</h4>
+      <p class="text-xs text-slate-500 leading-relaxed mb-4">Msc in Pediatrics, Cairo University - Pediatrician at Smart Care Medical Center, specialized in child health and follow-up.</p>
+      <h4 class="font-bold text-slate-700 text-sm mb-2">Location</h4>
+      <div class="w-full h-32 rounded-2xl bg-slate-100 overflow-hidden">
+        <iframe class="w-full h-full border-0" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=31.200%2C30.020%2C31.260%2C30.060&layer=mapnik"></iframe>
+      </div>
+    </div>
+
+    <!-- Make Appointment Button -->
+    <a href="appointment.html" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-md transition">
+      <i class="fa-regular fa-calendar-check"></i>
+      <span>Make an appointment</span>
+    </a>
+  </div>
+</body>
+</html>
