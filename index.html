@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCare - Search</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Banner with Search -->
+    <div class="bg-gradient-to-b from-blue-50 to-transparent px-5 pt-10 pb-6">
+      <div class="bg-white border border-blue-500 rounded-2xl px-4 py-3.5 shadow-sm flex items-center gap-3">
+        <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+        <input type="text" placeholder="Search" class="w-full bg-transparent outline-none text-sm text-slate-700 placeholder-slate-400" />
+      </div>
+    </div>
+
+    <div class="px-5">
+      <!-- Categories -->
+      <div class="grid grid-cols-3 gap-3 mb-7">
+        <a href="doctor.html" class="bg-red-50/70 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-red-100/70 transition">
+          <i class="fa-solid fa-user-doctor text-red-500 text-xl"></i>
+          <span class="text-xs font-medium text-slate-700">Doctors</span>
+        </a>
+        <div class="bg-blue-50/80 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 cursor-pointer hover:bg-blue-100/70 transition">
+          <i class="fa-solid fa-pills text-blue-600 text-xl"></i>
+          <span class="text-xs font-medium text-slate-700">AI Insights</span>
+        </div>
+        <a href="profile.html" class="bg-emerald-50/80 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:bg-emerald-100/70 transition">
+          <i class="fa-solid fa-hospital text-emerald-700 text-xl"></i>
+          <span class="text-xs font-medium text-slate-700">Hospitals</span>
+        </a>
+      </div>
+
+      <!-- Your Symptoms -->
+      <h2 class="text-slate-600 font-semibold text-base mb-3">Your symptoms</h2>
+      <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2 mb-6">
+        <div class="bg-white rounded-2xl px-4 py-2.5 shadow-sm flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="text-xl">🤕</span>
+          <span class="text-sm font-semibold text-slate-800">Headache</span>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-2.5 shadow-sm flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="text-xl">🤢</span>
+          <span class="text-sm font-semibold text-slate-800">Nausea</span>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-2.5 shadow-sm flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="text-xl">🤒</span>
+          <span class="text-sm font-semibold text-slate-800">Fever</span>
+        </div>
+      </div>
+
+      <!-- Smart Care -->
+      <h2 class="text-slate-600 font-semibold text-base mb-3">Smart Care</h2>
+      <div class="space-y-4">
+        <div class="bg-white rounded-3xl p-4 shadow-sm flex items-center gap-4">
+          <div class="w-20 h-20 rounded-2xl bg-cyan-50 flex flex-col items-center justify-center text-cyan-700 shrink-0 border border-cyan-100">
+            <i class="fa-solid fa-bed-pulse text-2xl mb-1"></i>
+            <span class="text-[10px] font-bold">12 Beds</span>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm mb-1">Emergency Bed Capacity AI</h4>
+            <p class="text-xs text-slate-500">Real-Time predicted wait times and bed availability</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm flex items-center gap-4">
+          <div class="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-700 shrink-0">
+            <i class="fa-solid fa-calculator text-2xl"></i>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm mb-1">Smart Cost Calculation Engine</h4>
+            <p class="text-xs text-slate-500">Predictive treatment costs affordable alternatives</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-4 shadow-sm flex items-center gap-4">
+          <div class="w-20 h-20 rounded-2xl bg-blue-50 flex flex-col items-center justify-center text-blue-600 shrink-0 border border-blue-100">
+            <i class="fa-solid fa-user-nurse text-2xl mb-1"></i>
+            <span class="text-[10px] font-bold">10 Min</span>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm mb-1">Predicted Wait Times</h4>
+            <p class="text-xs text-slate-500">Predicted wait times and bed availability</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[414px] bg-white rounded-t-3xl shadow-[0_-4px_20px_rgba(0,0,0,0.05)] px-6 py-3 flex justify-between items-center z-50">
+      <a href="index.html" class="flex flex-col items-center gap-1 text-slate-400">
+        <i class="fa-solid fa-house text-lg"></i>
+        <span class="text-[11px] font-medium">Home</span>
+      </a>
+      <a href="search.html" class="flex flex-col items-center gap-1 text-blue-600">
+        <i class="fa-solid fa-magnifying-glass text-lg"></i>
+        <span class="text-[11px] font-medium">Search</span>
+      </a>
+      <a href="appointment.html" class="flex flex-col items-center gap-1 text-slate-400">
+        <i class="fa-solid fa-file-lines text-lg"></i>
+        <span class="text-[11px] font-medium">Appointment</span>
+      </a>
+      <a href="profile.html" class="flex flex-col items-center gap-1 text-slate-400">
+        <i class="fa-solid fa-user text-lg"></i>
+        <span class="text-[11px] font-medium">Profile</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>
