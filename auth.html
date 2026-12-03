@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCare - Sign In / Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Unified Fixed Header -->
+  <div id="app-header"></div>
+
+  <main class="max-w-lg w-full mx-auto px-6 py-12">
+    <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-3">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h1 data-i18n="authTitle" class="text-2xl font-bold text-slate-900">Welcome to SmartCare</h1>
+        <p data-i18n="authSub" class="text-xs text-slate-500 mt-1">Sign in or create your account as a Patient or Doctor</p>
+      </div>
+
+      <!-- Login / Register Toggle -->
+      <div class="bg-slate-100 rounded-2xl p-1.5 grid grid-cols-2 mb-6">
+        <button id="btn-tab-login" onclick="switchAuthTab('login')" data-i18n="tabLogin" class="py-2.5 rounded-xl text-sm font-semibold bg-white text-blue-600 shadow-sm transition">Sign In</button>
+        <button id="btn-tab-register" onclick="switchAuthTab('register')" data-i18n="tabRegister" class="py-2.5 rounded-xl text-sm font-semibold text-slate-500 transition">Create Account</button>
+      </div>
+
+      <!-- Role Selector (Patient vs Doctor) -->
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <button type="button" id="role-patient" onclick="selectRole('patient')" class="border-2 border-blue-600 bg-blue-50/70 rounded-2xl p-4 flex flex-col items-center gap-2 transition">
+          <i class="fa-solid fa-hospital-user text-blue-600 text-2xl"></i>
+          <span data-i18n="rolePatient" class="text-sm font-bold text-slate-900">Patient</span>
+        </button>
+        <button type="button" id="role-doctor" onclick="selectRole('doctor')" class="border-2 border-slate-100 bg-slate-50 hover:border-blue-200 rounded-2xl p-4 flex flex-col items-center gap-2 transition">
+          <i class="fa-solid fa-user-doctor text-slate-500 text-2xl"></i>
+          <span data-i18n="roleDoctor" class="text-sm font-bold text-slate-700">Doctor</span>
+        </button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label data-i18n="email" class="block text-xs font-semibold text-slate-600 mb-1.5">Email Address</label>
+          <input id="login-email" required type="email" placeholder="name@example.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label data-i18n="password" class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
+          <input id="login-pass" required type="password" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500" />
+        </div>
+        <button type="submit" data-i18n="btnLogin" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 rounded-xl text-sm shadow-sm transition">
+          Sign In
+        </button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
+        <div>
+          <label data-i18n="fullName" class="block text-xs font-semibold text-slate-600 mb-1.5">Full Name</label>
+          <input id="reg-name" required type="text" placeholder="Ahmed Mohamed" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="email" class="block text-xs font-semibold text-slate-600 mb-1.5">Email Address</label>
+            <input id="reg-email" required type="email" placeholder="name@example.com" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label data-i18n="phone" class="block text-xs font-semibold text-slate-600 mb-1.5">Phone Number</label>
+            <input id="reg-phone" required type="tel" placeholder="+20 111 000 0000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- Patient-Only Field -->
+        <div id="patient-fields">
+          <label data-i18n="dob" class="block text-xs font-semibold text-slate-600 mb-1.5">Date of Birth</label>
+          <input id="reg-dob" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500" />
+        </div>
+
+        <!-- Doctor-Only Fields -->
+        <div id="doctor-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="specialty" class="block text-xs font-semibold text-slate-600 mb-1.5">Medical Specialty</label>
+            <select id="reg-specialty" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500">
+              <option>Pediatrician</option>
+              <option>General Practitioner</option>
+              <option>Cardiologist</option>
+              <option>Dentist</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="license" class="block text-xs font-semibold text-slate-600 mb-1.5">Medical License No.</label>
+            <input id="reg-license" type="text" placeholder="EG-MED-10293" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <div>
+          <label data-i18n="password" class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
+          <input id="reg-pass" required type="password" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-blue-500" />
+        </div>
+
+        <button type="submit" data-i18n="btnRegister" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 rounded-xl text-sm shadow-sm transition">
+          Create Account
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Unified Footer -->
+  <div id="app-footer"></div>
+
+  <script src="app.js"></script>
+  <script>
+    let selectedRole = "patient";
+
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById("form-login");
+      const regForm = document.getElementById("form-register");
+      const btnLogin = document.getElementById("btn-tab-login");
+      const btnReg = document.getElementById("btn-tab-register");
+
+      if (tab === "login") {
+        loginForm.classList.remove("hidden");
+        regForm.classList.add("hidden");
+        btnLogin.className = "py-2.5 rounded-xl text-sm font-semibold bg-white text-blue-600 shadow-sm transition";
+        btnReg.className = "py-2.5 rounded-xl text-sm font-semibold text-slate-500 transition";
+      } else {
+        regForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        btnReg.className = "py-2.5 rounded-xl text-sm font-semibold bg-white text-blue-600 shadow-sm transition";
+        btnLogin.className = "py-2.5 rounded-xl text-sm font-semibold text-slate-500 transition";
+      }
+    }
+
+    function selectRole(role) {
+      selectedRole = role;
+      const pBtn = document.getElementById("role-patient");
+      const dBtn = document.getElementById("role-doctor");
+      const pFields = document.getElementById("patient-fields");
+      const dFields = document.getElementById("doctor-fields");
+
+      if (role === "patient") {
+        pBtn.className = "border-2 border-blue-600 bg-blue-50/70 rounded-2xl p-4 flex flex-col items-center gap-2 transition";
+        pBtn.querySelector("i").className = "fa-solid fa-hospital-user text-blue-600 text-2xl";
+        dBtn.className = "border-2 border-slate-100 bg-slate-50 hover:border-blue-200 rounded-2xl p-4 flex flex-col items-center gap-2 transition";
+        dBtn.querySelector("i").className = "fa-solid fa-user-doctor text-slate-500 text-2xl";
+        pFields.classList.remove("hidden");
+        dFields.classList.add("hidden");
+      } else {
+        dBtn.className = "border-2 border-blue-600 bg-blue-50/70 rounded-2xl p-4 flex flex-col items-center gap-2 transition";
+        dBtn.querySelector("i").className = "fa-solid fa-user-doctor text-blue-600 text-2xl";
+        pBtn.className = "border-2 border-slate-100 bg-slate-50 hover:border-blue-200 rounded-2xl p-4 flex flex-col items-center gap-2 transition";
+        pBtn.querySelector("i").className = "fa-solid fa-hospital-user text-slate-500 text-2xl";
+        dFields.classList.remove("hidden");
+        pFields.classList.add("hidden");
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const state = getState();
+      state.currentUser = {
+        name: email.split("@")[0],
+        email,
+        role: selectedRole
+      };
+      saveState(state);
+      showToast(getLang() === "ar" ? "تم تسجيل الدخول بنجاح!" : "Signed in successfully!");
+      setTimeout(() => {
+        window.location.href = selectedRole === "doctor" ? "profile.html" : "index.html";
+      }, 700);
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim();
+      const phone = document.getElementById("reg-phone").value.trim();
+
+      const state = getState();
+      state.currentUser = { name, email, phone, role: selectedRole };
+      state.profile.name = name;
+      state.profile.phone = phone;
+      saveState(state);
+
+      showToast(getLang() === "ar" ? `تم إنشاء الحساب بنجاح كـ ${selectedRole === 'doctor' ? 'طبيب' : 'مريض'}!` : `Account created as ${selectedRole}!`);
+      setTimeout(() => {
+        window.location.href = selectedRole === "doctor" ? "profile.html" : "index.html";
+      }, 800);
+    }
+  </script>
+</body>
+</html>
