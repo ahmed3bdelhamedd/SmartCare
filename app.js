@@ -1,10 +1,96 @@
-// ===== Default App State (Saved in localStorage) =====
-const DEFAULT_STATE = {
-  profile: {
-    name: "Admin Profile",
-    date: "01.01.2026",
-    phone: "+1234567997"
+// ===== 1. Translations (EN / AR) =====
+const TRANSLATIONS = {
+  en: {
+    brand: "SmartCare",
+    navHome: "Home",
+    navSearch: "Search & AI",
+    navAppointments: "Appointments",
+    navPortal: "Hospital Portal",
+    bookVisit: "+ Book Visit",
+    loginBtn: "Sign In",
+    logoutBtn: "Logout",
+    footerDesc: "Smart medical care platform connecting patients, doctors, and real-time hospital AI insights.",
+    footerLinks: "Quick Links",
+    footerContact: "Contact",
+    footerRights: "© 2026 SmartCare Medical. All rights reserved.",
+    authTitle: "Welcome to SmartCare",
+    authSub: "Sign in or create your account as a Patient or Doctor",
+    tabLogin: "Sign In",
+    tabRegister: "Create Account",
+    rolePatient: "Patient",
+    roleDoctor: "Doctor",
+    fullName: "Full Name",
+    email: "Email Address",
+    phone: "Phone Number",
+    password: "Password",
+    dob: "Date of Birth",
+    specialty: "Medical Specialty",
+    license: "Medical License No.",
+    btnLogin: "Sign In",
+    btnRegister: "Create Account"
   },
+  ar: {
+    brand: "سمارت كير",
+    navHome: "الرئيسية",
+    navSearch: "البحث والذكاء الاصطناعي",
+    navAppointments: "المواعيد",
+    navPortal: "بوابة المستشفى",
+    bookVisit: "+ احجز موعد",
+    loginBtn: "تسجيل الدخول",
+    logoutBtn: "خروج",
+    footerDesc: "منصة رعاية طبية ذكية تربط المرضى والأطباء وتوفر متابعة فورية لحالة المستشفيات بالذكاء الاصطناعي.",
+    footerLinks: "روابط سريعة",
+    footerContact: "تواصل معنا",
+    footerRights: "© 2026 سمارت كير الطبية. جميع الحقوق محفوظة.",
+    authTitle: "مرحباً بك في سمارت كير",
+    authSub: "سجّل دخولك أو أنشئ حساباً جديداً كمريض أو كطبيب",
+    tabLogin: "تسجيل الدخول",
+    tabRegister: "إنشاء حساب",
+    rolePatient: "مريض",
+    roleDoctor: "طبيب",
+    fullName: "الاسم بالكامل",
+    email: "البريد الإلكتروني",
+    phone: "رقم الهاتف",
+    password: "كلمة المرور",
+    dob: "تاريخ الميلاد",
+    specialty: "التخصص الطبي",
+    license: "رقم ترخيص مزاولة المهنة",
+    btnLogin: "دخول",
+    btnRegister: "إنشاء الحساب"
+  }
+};
+
+function getLang() {
+  return localStorage.getItem("smartcare_lang") || "en";
+}
+
+function t(key) {
+  const lang = getLang();
+  return TRANSLATIONS[lang][key] || TRANSLATIONS.en[key] || key;
+}
+
+function toggleLanguage() {
+  const next = getLang() === "en" ? "ar" : "en";
+  localStorage.setItem("smartcare_lang", next);
+  applyLanguage();
+  renderSharedLayout();
+  showToast(next === "ar" ? "تم التبديل إلى اللغة العربية" : "Switched to English", "info");
+}
+
+function applyLanguage() {
+  const lang = getLang();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (TRANSLATIONS[lang][key]) el.textContent = TRANSLATIONS[lang][key];
+  });
+}
+
+// ===== 2. Default App State =====
+const DEFAULT_STATE = {
+  currentUser: null,
+  profile: { name: "Admin Profile", date: "01.01.2026", phone: "+1234567997" },
   nearestVisit: {
     doctor: "Dr. Charollette Baker",
     specialty: "Pediatrician",
@@ -47,7 +133,116 @@ function saveState(state) {
   localStorage.setItem("smartcare_state_v1", JSON.stringify(state));
 }
 
-// ===== Toast Notification =====
+function logoutUser() {
+  const state = getState();
+  state.currentUser = null;
+  saveState(state);
+  renderSharedLayout();
+  showToast(getLang() === "ar" ? "تم تسجيل الخروج" : "Logged out successfully", "info");
+}
+
+// ===== 3. Shared Fixed Header & Footer =====
+function renderSharedLayout() {
+  const page = location.pathname.split("/").pop() || "index.html";
+  const lang = getLang();
+  const user = getState().currentUser;
+
+  const navClass = (target) =>
+    page === target ? "text-blue-600 font-semibold" : "text-slate-500 hover:text-blue-600 transition";
+
+  const authSection = user
+    ? `<div class="flex items-center gap-2">
+         <a href="profile.html" class="hidden sm:flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl text-xs font-semibold text-slate-800 transition">
+           <i class="fa-solid ${user.role === 'doctor' ? 'fa-user-doctor text-blue-600' : 'fa-user text-emerald-600'}"></i>
+           <span>${user.name.split(' ')[0]}</span>
+         </a>
+         <button onclick="logoutUser()" class="text-xs font-medium text-red-500 hover:bg-red-50 px-3 py-2 rounded-xl transition">${t('logoutBtn')}</button>
+       </div>`
+    : `<a href="auth.html" class="border border-blue-600 text-blue-600 hover:bg-blue-50 text-xs sm:text-sm font-medium px-4 py-2 rounded-xl transition">${t('loginBtn')}</a>`;
+
+  const headerHTML = `
+    <header class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+      <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
+        <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shadow-sm">
+            <i class="fa-solid fa-heart-pulse"></i>
+          </div>
+          <span class="font-bold text-xl text-slate-900 tracking-tight">${t('brand')}</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium">
+          <a href="index.html" class="${navClass('index.html')}">${t('navHome')}</a>
+          <a href="search.html" class="${navClass('search.html')}">${t('navSearch')}</a>
+          <a href="appointment.html" class="${navClass('appointment.html')}">${t('navAppointments')}</a>
+          <a href="profile.html" class="${navClass('profile.html')}">${t('navPortal')}</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+          <button onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            ${lang === 'en' ? 'عربي' : 'EN'}
+          </button>
+          ${authSection}
+          <button onclick="openQuickBookModal()" class="hidden sm:inline-flex bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl transition">
+            ${t('bookVisit')}
+          </button>
+          <button onclick="toggleMobileMenu()" class="md:hidden w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-6 py-4 space-y-3 text-sm font-medium">
+        <a href="index.html" class="block ${navClass('index.html')}">${t('navHome')}</a>
+        <a href="search.html" class="block ${navClass('search.html')}">${t('navSearch')}</a>
+        <a href="appointment.html" class="block ${navClass('appointment.html')}">${t('navAppointments')}</a>
+        <a href="profile.html" class="block ${navClass('profile.html')}">${t('navPortal')}</a>
+        <a href="auth.html" class="block text-blue-600 font-semibold">${t('loginBtn')}</a>
+      </div>
+    </header>
+  `;
+
+  const footerHTML = `
+    <footer class="bg-white border-t border-slate-100 mt-16">
+      <div class="max-w-6xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center">
+              <i class="fa-solid fa-heart-pulse"></i>
+            </div>
+            <span class="font-bold text-lg text-slate-900">${t('brand')}</span>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">${t('footerDesc')}</p>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 text-sm mb-3">${t('footerLinks')}</h4>
+          <ul class="space-y-2 text-xs text-slate-500">
+            <li><a href="index.html" class="hover:text-blue-600">${t('navHome')}</a></li>
+            <li><a href="search.html" class="hover:text-blue-600">${t('navSearch')}</a></li>
+            <li><a href="appointment.html" class="hover:text-blue-600">${t('navAppointments')}</a></li>
+            <li><a href="auth.html" class="hover:text-blue-600">${t('loginBtn')}</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 text-sm mb-3">${t('footerContact')}</h4>
+          <p class="text-xs text-slate-500 mb-2"><i class="fa-solid fa-location-dot text-blue-600 mx-1"></i> Cairo, Egypt</p>
+          <p class="text-xs text-slate-500"><i class="fa-solid fa-phone text-blue-600 mx-1"></i> +20 123 456 7890</p>
+        </div>
+      </div>
+      <div class="border-t border-slate-100 py-4 text-center text-xs text-slate-400">
+        ${t('footerRights')}
+      </div>
+    </footer>
+  `;
+
+  const headerSlot = document.getElementById("app-header");
+  const footerSlot = document.getElementById("app-footer");
+  if (headerSlot) headerSlot.innerHTML = headerHTML;
+  if (footerSlot) footerSlot.innerHTML = footerHTML;
+}
+
+// ===== 4. Toast, Modal & Quick Book =====
 function showToast(message, type = "success") {
   let container = document.getElementById("toast-container");
   if (!container) {
@@ -68,7 +263,6 @@ function showToast(message, type = "success") {
   }, 2800);
 }
 
-// ===== Reusable Modal System =====
 function openModal(title, bodyHTML) {
   closeModal();
   const overlay = document.createElement("div");
@@ -85,9 +279,7 @@ function openModal(title, bodyHTML) {
       <div>${bodyHTML}</div>
     </div>
   `;
-  overlay.addEventListener("click", (e) => {
-    if (e.target === overlay) closeModal();
-  });
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
   document.body.appendChild(overlay);
 }
 
@@ -96,18 +288,16 @@ function closeModal() {
   if (existing) existing.remove();
 }
 
-// ===== Mobile Menu Toggle =====
 function toggleMobileMenu() {
   const menu = document.getElementById("mobile-menu");
   if (menu) menu.classList.toggle("hidden");
 }
 
-// ===== Global Quick Book Modal =====
 function openQuickBookModal(defaultDoctor = "Dr. Donia") {
-  openModal("Book New Appointment", `
+  openModal(getLang() === "ar" ? "حجز موعد جديد" : "Book New Appointment", `
     <form onsubmit="handleQuickBook(event)" class="space-y-4">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Doctor</label>
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">${getLang() === "ar" ? "الطبيب" : "Doctor"}</label>
         <select id="qb-doctor" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500">
           <option value="Dr. Donia" ${defaultDoctor === 'Dr. Donia' ? 'selected' : ''}>Dr. Donia (Pediatrician)</option>
           <option value="Dr. Charollette Baker" ${defaultDoctor === 'Dr. Charollette Baker' ? 'selected' : ''}>Dr. Charollette Baker (Pediatrician)</option>
@@ -116,35 +306,26 @@ function openQuickBookModal(defaultDoctor = "Dr. Donia") {
         </select>
       </div>
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Visit Reason / Title</label>
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">${getLang() === "ar" ? "سبب الزيارة" : "Visit Reason / Title"}</label>
         <input id="qb-title" required type="text" placeholder="e.g. Routine Checkup" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500" />
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Day (Apr 12 - 18)</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">${getLang() === "ar" ? "اليوم" : "Day"}</label>
           <select id="qb-day" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500">
-            <option value="12">12 Mo</option>
-            <option value="13">13 Tu</option>
-            <option value="14">14 Wed</option>
-            <option value="15" selected>15 Th (Today)</option>
-            <option value="16">16 Fr</option>
-            <option value="17">17 Sa</option>
-            <option value="18">18 Su</option>
+            <option value="12">12 Mo</option><option value="13">13 Tu</option><option value="14">14 Wed</option>
+            <option value="15" selected>15 Th</option><option value="16">16 Fr</option><option value="17">17 Sa</option><option value="18">18 Su</option>
           </select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Time Slot</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">${getLang() === "ar" ? "الوقت" : "Time Slot"}</label>
           <select id="qb-time" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500">
-            <option>09:00 - 10:00</option>
-            <option>10:00 - 11:00</option>
-            <option>12:00 - 13:00</option>
-            <option>15:00 - 16:00</option>
-            <option>17:00 - 18:00</option>
+            <option>09:00 - 10:00</option><option>10:00 - 11:00</option><option>12:00 - 13:00</option><option>15:00 - 16:00</option>
           </select>
         </div>
       </div>
       <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl text-sm transition">
-        Confirm Booking
+        ${getLang() === "ar" ? "تأكيد الحجز" : "Confirm Booking"}
       </button>
     </form>
   `);
@@ -159,16 +340,18 @@ function handleQuickBook(e) {
   const time = document.getElementById("qb-time").value;
 
   state.appointments.push({
-    id: Date.now(),
-    day,
-    title,
-    doctor,
-    time,
+    id: Date.now(), day, title, doctor, time,
     color: "bg-blue-50/90",
     img: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=120&q=80"
   });
   saveState(state);
   closeModal();
-  showToast(`Appointment booked with ${doctor} on Day${day}!`);
+  showToast(getLang() === "ar" ? `تم حجز الموعد مع ${doctor}` : `Appointment booked with ${doctor}!`);
   if (typeof renderAppointments === "function") renderAppointments(day);
 }
+
+// Auto-initialize on every page load
+document.addEventListener("DOMContentLoaded", () => {
+  renderSharedLayout();
+  applyLanguage();
+});
