@@ -10,42 +10,10 @@
 </head>
 <body>
 
-  <!-- Top Navbar -->
-  <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b border-slate-100">
-    <div class="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shadow-sm">
-          <i class="fa-solid fa-heart-pulse"></i>
-        </div>
-        <span class="font-bold text-xl text-slate-900 tracking-tight">SmartCare</span>
-      </a>
+  <!-- Unified Fixed Header -->
+  <div id="app-header"></div>
 
-      <nav class="hidden md:flex items-center gap-8 text-sm font-medium">
-        <a href="index.html" class="text-slate-500 hover:text-blue-600 transition">Home</a>
-        <a href="search.html" class="text-slate-500 hover:text-blue-600 transition">Search & AI</a>
-        <a href="appointment.html" class="text-slate-500 hover:text-blue-600 transition">Appointments</a>
-        <a href="profile.html" class="text-blue-600 font-semibold">Hospital Portal</a>
-      </nav>
-
-      <div class="flex items-center gap-3">
-        <button onclick="openInboxModal()" class="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center hover:bg-blue-100 transition relative">
-          <i class="fa-solid fa-envelope"></i>
-          <span class="w-2.5 h-2.5 bg-red-500 rounded-full absolute top-1.5 right-1.5"></span>
-        </button>
-        <button onclick="toggleMobileMenu()" class="md:hidden w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-      </div>
-    </div>
-    <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-6 py-4 space-y-3 text-sm font-medium">
-      <a href="index.html" class="block text-slate-600">Home</a>
-      <a href="search.html" class="block text-slate-600">Search & AI</a>
-      <a href="appointment.html" class="block text-slate-600">Appointments</a>
-      <a href="profile.html" class="block text-blue-600 font-semibold">Hospital Portal</a>
-    </div>
-  </header>
-
-  <main class="max-w-6xl mx-auto px-6 py-10">
+  <main class="max-w-6xl w-full mx-auto px-6 py-10">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
       <!-- Left: User Profile Card -->
       <div class="lg:col-span-4">
@@ -67,6 +35,10 @@
               <span id="prof-phone">+1234567997</span>
             </div>
           </div>
+          <button onclick="openInboxModal()" class="w-full mt-4 bg-blue-50 hover:bg-blue-100 text-blue-600 font-semibold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-envelope"></i>
+            <span>View Hospital Notifications</span>
+          </button>
         </div>
       </div>
 
@@ -129,6 +101,9 @@
       </div>
     </div>
   </main>
+
+  <!-- Unified Footer -->
+  <div id="app-footer"></div>
 
   <script src="app.js"></script>
   <script>
