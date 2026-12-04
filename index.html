@@ -13,40 +13,51 @@
   <!-- Unified Fixed Header -->
   <div id="app-header"></div>
 
-  <!-- Main Content -->
-  <main class="max-w-6xl w-full mx-auto px-6 py-10">
-    <!-- Hero / Search Bar -->
-    <div class="bg-white rounded-3xl p-8 shadow-sm mb-10 flex flex-col md:flex-row items-center justify-between gap-6">
+  <main class="max-w-6xl w-full mx-auto px-6 py-10 space-y-10">
+    <!-- Hero / Welcome Banner -->
+    <section class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-6">
       <div>
-        <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mb-2">Welcome back to SmartCare</h1>
-        <p class="text-slate-500 text-sm">Manage your upcoming visits, explore AI insights, and read trusted medical articles.</p>
+        <h1 class="text-3xl font-bold text-slate-900">Welcome back to SmartCare</h1>
+        <p class="text-sm text-slate-500 mt-1.5">Manage your upcoming visits, explore AI insights, and read trusted medical articles.</p>
       </div>
-      <div class="w-full md:w-96 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 flex items-center gap-3 focus-within:border-blue-500 transition">
-        <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
-        <input id="home-search" oninput="renderFeed()" type="text" placeholder="Search articles or posts..." class="w-full bg-transparent outline-none text-sm text-slate-700 placeholder-slate-400" />
+      <div class="relative w-full md:w-80">
+        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 text-sm"></i>
+        <input id="home-search" oninput="renderFeed()" type="text" placeholder="Search articles or posts..." class="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-11 pr-4 py-3 text-sm outline-none focus:border-blue-500 transition" />
       </div>
-    </div>
+    </section>
 
-    <!-- 2-Column Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      <!-- Left Column: Nearest Visit -->
-      <div class="lg:col-span-5">
-        <h2 class="text-slate-700 font-bold text-lg mb-4">Nearest visit</h2>
-        <div id="nearest-visit-card" class="bg-white rounded-3xl p-6 shadow-sm"></div>
-      </div>
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Left: Nearest Visit (Live from Odoo) -->
+      <section class="lg:col-span-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">Nearest visit</h2>
+          <span class="text-xs text-emerald-600 font-semibold flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            Live from Odoo
+          </span>
+        </div>
 
-      <!-- Right Column: Posts & Articles -->
-      <div class="lg:col-span-7">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-slate-700 font-bold text-lg">Health Feed</h2>
-          <div class="bg-white rounded-xl p-1 shadow-sm inline-grid grid-cols-2 w-56">
-            <button id="tab-posts" class="py-2 rounded-lg text-xs font-medium text-slate-500 transition" onclick="switchFeed('posts')">Posts</button>
-            <button id="tab-articles" class="py-2 rounded-lg text-xs font-medium bg-blue-600 text-white shadow-sm transition" onclick="switchFeed('articles')">Articles</button>
+        <div id="nearest-visit-card" class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+          <div class="text-center py-8 text-sm text-slate-400">
+            <i class="fa-solid fa-spinner fa-spin text-blue-600 text-xl mb-2"></i>
+            <p>Loading your nearest visit from Odoo...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Health Feed -->
+      <section class="lg:col-span-7 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">Health Feed</h2>
+          <div class="bg-white border border-slate-100 rounded-2xl p-1 flex gap-1 shadow-sm">
+            <button id="tab-posts" onclick="switchFeed('posts')" class="px-5 py-2 rounded-xl text-xs font-semibold text-slate-500 transition">Posts</button>
+            <button id="tab-articles" onclick="switchFeed('articles')" class="px-5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white shadow-sm transition">Articles</button>
           </div>
         </div>
 
-        <div id="feed-container" class="space-y-4"></div>
-      </div>
+        <div id="health-feed-list" class="space-y-4"></div>
+      </section>
     </div>
   </main>
 
@@ -55,209 +66,157 @@
 
   <script src="app.js"></script>
   <script>
-    let currentTab = 'articles';
-
-    const FEED_DATA = {
-      articles: [
-        {
-          tag: "Pediatrics",
-          tagColor: "text-blue-600 bg-blue-50",
-          title: "Importance of Child Vaccination?",
-          desc: "Although approximately 86% of practicing cardiologists surveyed see patients who are workout ever...",
-          fullText: "Childhood vaccination is one of the most effective ways to protect children against serious preventable diseases. Following the recommended immunization schedule builds strong immunity early in life and keeps the entire community safe.",
-          img: "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=300&q=80"
-        },
-        {
-          tag: "Nutrition",
-          tagColor: "text-emerald-600 bg-emerald-50",
-          title: "Child Nutrition and Healthy?",
-          desc: "This article will look at this subject, providing a brief overview of this subject and daily habits.",
-          fullText: "Balanced nutrition during childhood supports brain development, bone growth, and immune strength. Focus on colorful vegetables, lean proteins, whole grains, and proper hydration every day.",
-          img: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=300&q=80"
-        }
-      ],
-      posts: [
-        {
-          tag: "Dr. Donia • 2h ago",
-          tagColor: "text-indigo-600 bg-indigo-50",
-          title: "Winter Flu Season Tips for Parents",
-          desc: "Make sure children wash their hands regularly and stay hydrated during temperature drops.",
-          fullText: "Flu cases tend to spike during seasonal transitions. Ensure adequate sleep, warm fluids, and consult your pediatrician if a fever persists beyond 48 hours.",
-          img: "https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=300&q=80"
-        },
-        {
-          tag: "SmartCare Team • 1d ago",
-          tagColor: "text-cyan-600 bg-cyan-50",
-          title: "New AI Emergency Bed Tracker is Live!",
-          desc: "You can now check live ICU and ER availability across Cairo hospitals directly from Search & AI.",
-          fullText: "Our real-time bed capacity model connects with partner hospitals to estimate emergency wait times and available beds every 5 minutes.",
-          img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=300&q=80"
-        }
-      ]
-    };
-
-    function renderNearestVisit() {
-      const state = getState();
-      const v = state.nearestVisit;
-      const card = document.getElementById("nearest-visit-card");
-
-      if (v.cancelled) {
-        card.innerHTML = `
-          <div class="text-center py-8">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-3">
-              <i class="fa-regular fa-calendar-xmark"></i>
-            </div>
-            <h3 class="font-bold text-slate-800 mb-1">Visit Cancelled</h3>
-            <p class="text-xs text-slate-500 mb-5">Your visit with ${v.doctor} has been cancelled.</p>
-            <button onclick="restoreVisit()" class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition">Restore Visit</button>
-          </div>
-        `;
-        return;
+    const FEED_ITEMS = [
+      {
+        type: "articles",
+        tag: "Pediatrics",
+        tagColor: "text-blue-600 bg-blue-50",
+        title: "Importance of Child Vaccination?",
+        desc: "Vaccines protect children from serious preventable diseases and strengthen long-term immunity.",
+        img: "https://images.unsplash.com/photo-1516627145497-ae6968895b74?auto=format&fit=crop&w=300&q=80"
+      },
+      {
+        type: "articles",
+        tag: "Nutrition",
+        tagColor: "text-emerald-600 bg-emerald-50",
+        title: "Child Nutrition and Healthy Habits",
+        desc: "A brief overview of balanced daily meals, hydration, and healthy eating routines for growing kids.",
+        img: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=300&q=80"
+      },
+      {
+        type: "posts",
+        tag: "Clinic Update",
+        tagColor: "text-purple-600 bg-purple-50",
+        title: "24/7 Emergency & ICU Live Tracking",
+        desc: "You can now monitor real-time hospital bed availability and blood bank stock directly from the Hospital Portal.",
+        img: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=300&q=80"
+      },
+      {
+        type: "posts",
+        tag: "SmartCare AI",
+        tagColor: "text-amber-600 bg-amber-50",
+        title: "Instant Sync with Odoo ERP",
+        desc: "All new appointments and patient registrations are now synced directly with our Odoo medical backend.",
+        img: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=300&q=80"
       }
+    ];
 
-      card.innerHTML = `
-        <a href="doctor.html" class="flex justify-between items-start gap-4 mb-5 group">
-          <div>
-            <h3 class="text-slate-900 font-bold text-xl group-hover:text-blue-600 transition">${v.doctor}</h3>
-            <p class="text-slate-500 text-sm mb-4">${v.specialty}</p>
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-orange-400">
-                <i class="fa-solid fa-star"></i>
-              </div>
-              <div>
-                <p class="text-xs text-slate-400">Rating</p>
-                <p class="text-sm font-bold text-slate-800">${v.rating}</p>
-              </div>
-            </div>
-          </div>
-          <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=250&q=80" alt="Doctor" class="w-28 h-28 rounded-2xl object-cover" />
-        </a>
+    let activeFeed = "articles";
 
-        <div class="bg-slate-50 rounded-2xl px-4 py-3.5 flex items-center justify-between text-sm font-semibold text-slate-700 mb-5">
-          <div class="flex items-center gap-2">
-            <i class="fa-regular fa-calendar text-blue-600"></i>
-            <span>${v.date}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <i class="fa-regular fa-clock text-blue-600"></i>
-            <span>${v.time}</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="openRescheduleModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-center font-medium py-3 rounded-xl text-sm transition">Reschedule</button>
-          <button onclick="cancelNearestVisit()" class="border border-blue-600 text-blue-600 hover:bg-blue-50 font-medium py-3 rounded-xl text-sm transition">Cancel</button>
-        </div>
-      `;
-    }
-
-    function openRescheduleModal() {
-      const v = getState().nearestVisit;
-      openModal("Reschedule Visit", `
-        <form onsubmit="saveReschedule(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">New Date</label>
-            <input id="res-date" required type="text" value="${v.date}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1.5">New Time Slot</label>
-            <select id="res-time" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500">
-              <option ${v.time === '10:00-11:00' ? 'selected' : ''}>10:00-11:00</option>
-              <option ${v.time === '12:00-13:00' ? 'selected' : ''}>12:00-13:00</option>
-              <option ${v.time === '14:00-15:00' ? 'selected' : ''}>14:00-15:00</option>
-              <option ${v.time === '16:00-17:00' ? 'selected' : ''}>16:00-17:00</option>
-            </select>
-          </div>
-          <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl text-sm transition">Save Changes</button>
-        </form>
-      `);
-    }
-
-    function saveReschedule(e) {
-      e.preventDefault();
-      const state = getState();
-      state.nearestVisit.date = document.getElementById("res-date").value;
-      state.nearestVisit.time = document.getElementById("res-time").value;
-      saveState(state);
-      closeModal();
-      renderNearestVisit();
-      showToast("Appointment rescheduled successfully!");
-    }
-
-    function cancelNearestVisit() {
-      openModal("Cancel Appointment?", `
-        <p class="text-sm text-slate-600 mb-6">Are you sure you want to cancel your upcoming visit with <strong>Dr. Charollette Baker</strong>?</p>
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="closeModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium py-2.5 rounded-xl text-sm">Keep Visit</button>
-          <button onclick="confirmCancelVisit()" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2.5 rounded-xl text-sm">Yes, Cancel</button>
-        </div>
-      `);
-    }
-
-    function confirmCancelVisit() {
-      const state = getState();
-      state.nearestVisit.cancelled = true;
-      saveState(state);
-      closeModal();
-      renderNearestVisit();
-      showToast("Appointment cancelled", "error");
-    }
-
-    function restoreVisit() {
-      const state = getState();
-      state.nearestVisit.cancelled = false;
-      saveState(state);
-      renderNearestVisit();
-      showToast("Appointment restored!");
-    }
-
-    function switchFeed(tab) {
-      currentTab = tab;
-      const postsBtn = document.getElementById("tab-posts");
-      const articlesBtn = document.getElementById("tab-articles");
-      if (tab === 'posts') {
-        postsBtn.className = "py-2 rounded-lg text-xs font-medium bg-blue-600 text-white shadow-sm transition";
-        articlesBtn.className = "py-2 rounded-lg text-xs font-medium text-slate-500 transition";
+    function switchFeed(type) {
+      activeFeed = type;
+      const btnPosts = document.getElementById("tab-posts");
+      const btnArticles = document.getElementById("tab-articles");
+      if (type === "articles") {
+        btnArticles.className = "px-5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white shadow-sm transition";
+        btnPosts.className = "px-5 py-2 rounded-xl text-xs font-semibold text-slate-500 transition";
       } else {
-        articlesBtn.className = "py-2 rounded-lg text-xs font-medium bg-blue-600 text-white shadow-sm transition";
-        postsBtn.className = "py-2 rounded-lg text-xs font-medium text-slate-500 transition";
+        btnPosts.className = "px-5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white shadow-sm transition";
+        btnArticles.className = "px-5 py-2 rounded-xl text-xs font-semibold text-slate-500 transition";
       }
       renderFeed();
     }
 
     function renderFeed() {
-      const q = document.getElementById("home-search").value.toLowerCase();
-      const items = FEED_DATA[currentTab].filter(i => i.title.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q));
-      const container = document.getElementById("feed-container");
+      const q = (document.getElementById("home-search").value || "").toLowerCase().trim();
+      const items = FEED_ITEMS.filter(i =>
+        i.type === activeFeed &&
+        (!q || i.title.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q))
+      );
 
+      const container = document.getElementById("health-feed-list");
       if (!items.length) {
-        container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-sm text-slate-400">No matching ${currentTab} found.</div>`;
+        container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center text-sm text-slate-400">No matching results found.</div>`;
         return;
       }
 
-      container.innerHTML = items.map((item, idx) => `
-        <div onclick="readItem('${currentTab}', ${idx})" class="bg-white rounded-3xl p-5 shadow-sm flex flex-col sm:flex-row gap-5 items-center hover:shadow-md cursor-pointer transition">
-          <img src="${item.img}" alt="${item.title}" class="w-full sm:w-36 h-32 rounded-2xl object-cover shrink-0" />
-          <div>
-            <span class="text-[11px] font-semibold ${item.tagColor} px-2.5 py-1 rounded-full">${item.tag}</span>
-            <h4 class="font-bold text-slate-900 text-base mt-2 mb-1.5">${item.title}</h4>
-            <p class="text-sm text-slate-500 leading-relaxed">${item.desc}</p>
+      container.innerHTML = items.map(item => `
+        <article class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-5 items-center hover:shadow-md transition">
+          <img src="${item.img}" alt="${item.title}" class="w-full sm:w-36 h-28 object-cover rounded-2xl shrink-0" />
+          <div class="flex-1">
+            <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-lg ${item.tagColor} mb-2">${item.tag}</span>
+            <h3 class="font-bold text-slate-900 text-base leading-snug">${item.title}</h3>
+            <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${item.desc}</p>
           </div>
-        </div>
+        </article>
       `).join("");
     }
 
-    function readItem(tab, idx) {
-      const item = FEED_DATA[tab][idx];
-      openModal(item.title, `
-        <img src="${item.img}" class="w-full h-48 object-cover rounded-2xl mb-4" />
-        <span class="text-xs font-semibold ${item.tagColor} px-3 py-1 rounded-full">${item.tag}</span>
-        <p class="text-sm text-slate-600 leading-relaxed mt-4">${item.fullText}</p>
-      `);
+    async function loadNearestOdooVisit() {
+      const card = document.getElementById("nearest-visit-card");
+      try {
+        const res = await fetch(`${API_BASE}/appointments`);
+        const json = await res.json();
+
+        if (json.status !== "success" || !json.data || json.data.length === 0) {
+          card.innerHTML = `
+            <div class="text-center py-6 space-y-3">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
+                <i class="fa-regular fa-calendar-plus"></i>
+              </div>
+              <p class="text-sm font-semibold text-slate-800">No upcoming visits in Odoo</p>
+              <p class="text-xs text-slate-500">Book your next medical appointment and it will appear here automatically.</p>
+              <button onclick="openQuickBookModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">
+                + Book Visit Now
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        // عرض أحدث/أقرب موعد حقيقي من Odoo
+        const ev = json.data[0];
+        const parts = (ev.name || "Medical Visit").split(" - ");
+        const visitTitle = parts[0] || "Medical Visit";
+        const doctorName = parts[1] || "Odoo Medical Team";
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+              <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">Odoo #${ev.id}</span>
+              <h3 class="text-xl font-bold text-slate-900 mt-2">${doctorName}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${visitTitle}</p>
+            </div>
+            <div class="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl shrink-0">
+              <i class="fa-solid fa-user-doctor"></i>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-3.5 space-y-2 text-xs text-slate-600 mb-5">
+            <div class="flex items-center gap-2">
+              <i class="fa-regular fa-calendar text-blue-600"></i>
+              <span><strong>Start:</strong> ${ev.start || "Scheduled"}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fa-regular fa-clock text-blue-600"></i>
+              <span><strong>End:</strong> ${ev.stop || ""}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="openQuickBookModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl text-xs transition">
+              + Book Another
+            </button>
+            <a href="appointment.html" class="border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-3 rounded-xl text-xs text-center transition">
+              View All Visits
+            </a>
+          </div>
+        `;
+      } catch (err) {
+        card.innerHTML = `
+          <div class="text-center py-6">
+            <p class="text-sm font-bold text-red-600">Could not connect to Odoo</p>
+            <p class="text-xs text-slate-500 mt-1">${err.message}</p>
+          </div>
+        `;
+      }
     }
 
-    renderNearestVisit();
+    // تحديث الكارت تلقائياً لو حجزت موعد جديد من الصفحة الرئيسية
+    window.renderAppointments = loadNearestOdooVisit;
+
     renderFeed();
+    loadNearestOdooVisit();
   </script>
 </body>
 </html>
