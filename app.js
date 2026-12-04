@@ -281,7 +281,7 @@ function renderSharedLayout() {
   if (footerSlot) footerSlot.innerHTML = footerHTML;
 }
 
-// ===== 5. Toast, Modal & Quick Book =====
+// ===== 5. Toast, Modal & Quick Book (Live Odoo Doctors) =====
 function showToast(message, type = "success") {
   let container = document.getElementById("toast-container");
   if (!container) {
@@ -332,16 +332,13 @@ function toggleMobileMenu() {
   if (menu) menu.classList.toggle("hidden");
 }
 
-function openQuickBookModal(defaultDoctor = "Dr. Donia") {
+async function openQuickBookModal(defaultDoctor = "") {
   openModal(getLang() === "ar" ? "حجز موعد جديد" : "Book New Appointment", `
     <form onsubmit="handleQuickBook(event)" class="space-y-4">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1.5">${getLang() === "ar" ? "الطبيب" : "Doctor"}</label>
+        <label class="block text-xs font-semibold text-slate-600 mb-1.5">${getLang() === "ar" ? "الطبيب (من Odoo)" : "Doctor (from Odoo)"}</label>
         <select id="qb-doctor" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-blue-500">
-          <option value="Dr. Donia" ${defaultDoctor === 'Dr. Donia' ? 'selected' : ''}>Dr. Donia (Pediatrician)</option>
-          <option value="Dr. Charollette Baker" ${defaultDoctor === 'Dr. Charollette Baker' ? 'selected' : ''}>Dr. Charollette Baker (Pediatrician)</option>
-          <option value="Dr Wael" ${defaultDoctor === 'Dr Wael' ? 'selected' : ''}>Dr Wael (General Practitioner)</option>
-          <option value="Dr. Karim" ${defaultDoctor === 'Dr. Karim' ? 'selected' : ''}>Dr. Karim (Dentist)</option>
+          <option value="">${getLang() === "ar" ? "جاري تحميل الأطباء من Odoo..." : "Loading doctors from Odoo..."}</option>
         </select>
       </div>
       <div>
@@ -368,6 +365,23 @@ function openQuickBookModal(defaultDoctor = "Dr. Donia") {
       </button>
     </form>
   `);
+
+  const select = document.getElementById("qb-doctor");
+  try {
+    const res = await fetch(`${API_BASE}/doctors`);
+    const json = await res.json();
+    if (json.status === "success" && json.data.length > 0) {
+      select.innerHTML = json.data.map(doc => `
+        <option value="${doc.name}" ${doc.name === defaultDoctor ? 'selected' : ''}>
+          ${doc.name}${doc.function ? ` (${doc.function})` : ''}
+        </option>
+      `).join("");
+    } else {
+      select.innerHTML = `<option value="General Doctor">No doctors found in Odoo</option>`;
+    }
+  } catch (err) {
+    select.innerHTML = `<option value="Dr. Donia">Dr. Donia (Offline)</option>`;
+  }
 }
 
 async function handleQuickBook(e) {
@@ -385,9 +399,10 @@ async function handleQuickBook(e) {
   });
   saveState(state);
   closeModal();
-  if (typeof renderAppointments === "function") renderAppointments(day);
 
   const odooRes = await bookInOdoo(title, doctor, day, time);
+  if (typeof renderAppointments === "function") renderAppointments(day);
+
   if (odooRes && odooRes.status === "success") {
     showToast(getLang() === "ar" ? `تم حفظ الموعد في Odoo بنجاح!` : `Appointment synced to Odoo!`);
   } else {
