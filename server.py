@@ -6,79 +6,126 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-ODOO_URL = "https://edu-smartcare.odoo.com"
-MCP_KEY = os.environ.get("ODOO_MCP_KEY")
+ODOO_URL = os.environ.get("ODOO_URL", "https://edu-smartcare.odoo.com").rstrip("/")
+ODOO_API_KEY = os.environ.get("ODOO_MCP_KEY", "")
 
-HEADERS = {
-    "Authorization": f"bearer {MCP_KEY}",
-    "Content-Type": "application/json",
-}
 
-def call_odoo(model, method, payload=None):
-    endpoint = f"{ODOO_URL}/json/2/{model}/{method}"
-    res = requests.post(endpoint, headers=HEADERS, json=payload or {}, timeout=15)
+def odoo_call(model, method, payload=None):
+    """إرسال طلب مباشر لـ Odoo JSON-2 API باستخدام API Key"""
+    url = f"{ODOO_URL}/json/2/{model}/{method}"
+    headers = {
+        "Authorization": f"Bearer {ODOO_API_KEY}",
+        "Content-Type": "application/json",
+    }
+    res = requests.post(url, headers=headers, json=payload or {}, timeout=15)
     res.raise_for_status()
     return res.json()
 
-@app.route("/", methods=["GET"])
-def health():
-    return jsonify({"status": "ok", "message": "SmartCare Odoo API Proxy is running"})
 
+# 1. جلب الأطباء من موديول الموظفين (hr.employee)
 @app.route("/api/doctors", methods=["GET"])
 def get_doctors():
     try:
-        data = call_odoo("res.partner", "search_read", {
-            "domain": [],
-            "fields": ["id", "name", "email", "phone", "function"],
-            "limit": 20
-        })
-        return jsonify({"status": "success", "data": data})
+        employees = odoo_call(
+            "hr.employee",
+            "search_read",
+            {
+                "domain": [],
+                "fields": ["id", "name", "job_title", "work_phone", "work_email"],
+                "limit": 50,
+            },
+        )
+        doctors = [
+            {
+                "id": emp.get("id"),
+                "name": emp.get("name"),
+                "function": emp.get("job_title") or "Doctor",
+                "phone": emp.get("work_phone") or "",
+                "email": emp.get("work_email") or "",
+            }
+            for emp in employees
+        ]
+        return jsonify({"status": "success", "data": doctors})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+
+# 2. جلب المواعيد الحقيقية من التقويم (calendar.event)
 @app.route("/api/appointments", methods=["GET"])
 def get_appointments():
     try:
-        data = call_odoo("calendar.event", "search_read", {
-            "domain": [],
-            "fields": ["id", "name", "start", "stop", "description"],
-            "limit": 30
-        })
-        return jsonify({"status": "success", "data": data})
+        events = odoo_call(
+            "calendar.event",
+            "search_read",
+            {
+                "domain": [],
+                "fields": ["id", "name", "start", "stop", "description"],
+                "order": "start desc",
+                "limit": 30,
+            },
+        )
+        return jsonify({"status": "success", "data": events})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+
+# 3. حجز موعد جديد في التقويم (calendar.event)
 @app.route("/api/book", methods=["POST"])
 def book_appointment():
     try:
-        body = request.json
-        new_id = call_odoo("calendar.event", "create", {
-            "vals_list": [{
-                "name": f"{body.get('title')} - {body.get('doctor')}",
-                "start": body.get("start"),
-                "stop": body.get("stop"),
-                "description": f"Doctor: {body.get('doctor')}"
-            }]
-        })
-        return jsonify({"status": "success", "id": new_id})
+        data = request.get_json(force=True)
+        title = data.get("title", "Medical Visit")
+        doctor = data.get("doctor", "Doctor")
+        start = data.get("start")
+        stop = data.get("stop")
+
+        event_id = odoo_call(
+            "calendar.event",
+            "create",
+            {
+                "vals_list": [
+                    {
+                        "name": f"{title} - {doctor}",
+                        "start": start,
+                        "stop": stop,
+                        "description": f"Booked via SmartCare Web Portal with {doctor}",
+                    }
+                ]
+            },
+        )
+        return jsonify({"status": "success", "id": event_id})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+
+# 4. تسجيل مريض أو طبيب جديد في جهات الاتصال (res.partner)
 @app.route("/api/register", methods=["POST"])
 def register_user():
     try:
-        body = request.json
-        new_id = call_odoo("res.partner", "create", {
-            "vals_list": [{
-                "name": body.get("name"),
-                "email": body.get("email"),
-                "phone": body.get("phone"),
-                "function": body.get("role", "Patient")
-            }]
-        })
-        return jsonify({"status": "success", "id": new_id})
+        data = request.get_json(force=True)
+        name = data.get("name", "New User")
+        email = data.get("email", "")
+        phone = data.get("phone", "")
+        role = data.get("role", "patient")
+
+        partner_id = odoo_call(
+            "res.partner",
+            "create",
+            {
+                "vals_list": [
+                    {
+                        "name": name,
+                        "email": email,
+                        "phone": phone,
+                        "function": "Doctor (SmartCare)" if role == "doctor" else "Patient (SmartCare)",
+                    }
+                ]
+            },
+        )
+        return jsonify({"status": "success", "id": partner_id})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
 
+
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
+    app.run(debug=True, port=5000)
